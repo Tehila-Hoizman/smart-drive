@@ -5,6 +5,7 @@ interface DocumentItem {
   id: number;
   name: string;
   content: string;
+  mimeType: string;
   status: string;
   category: string | null;
   summary: string | null;
@@ -12,11 +13,30 @@ interface DocumentItem {
   createdAt: string;
 }
 
+const FOLDERS = [
+  { key: 'recipes', label: 'מתכונים' },
+  { key: 'contracts', label: 'חוזים' },
+  { key: 'receipts', label: 'קבלות' },
+  { key: 'medical', label: 'רפואי' },
+  { key: 'work', label: 'עבודה' },
+  { key: 'family', label: 'משפחה' },
+  { key: 'other', label: 'אחר' },
+];
+
+const STATUS_LABELS: Record<string, string> = {
+  new: 'ממתין לסיווג',
+  processing: 'בסיווג…',
+  needs_review: 'לבדיקה',
+  failed: 'הסיווג נכשל',
+};
+
 function App() {
 
   const [documentsList, setDocumentsList] = useState<DocumentItem[]>([]);
   const [errors, setErrors] = useState('');
   const [filter, setFilter] = useState<string>('all');
+  const [uploadedId, setUploadedId] = useState<number | null>(null);
+  const [chosenCategory, setChosenCategory] = useState<string | null>(null);
 
   const loadDocuments = () => {
     fetch('http://localhost:3000/documents')
@@ -41,7 +61,10 @@ function App() {
         body: formData,
       });
       if (!res.ok) throw new Error('upload failed');
+      const created: DocumentItem = await res.json();
       setErrors('');
+      setChosenCategory(null);
+      setUploadedId(created.id);
       loadDocuments();
     } catch {
       setErrors('ההעלאה נכשלה');
@@ -73,66 +96,202 @@ function App() {
     loadDocuments();
   }
 
+  const closeModal = () => setUploadedId(null);
+
+  const handleApprove = async (id: number, category: string) => {
+    closeModal();
+    try {
+      await handleCategoryChange(id, category);
+    } catch {
+      setErrors('האישור נכשל');
+    }
+  };
+
   useEffect(() => {
     loadDocuments();
-    const hasPending = documentsList.some((doc) => doc.status === 'new' || doc.status === 'processing');
+  }, []);
+
+  useEffect(() => {
+    const hasPending = documentsList.some(
+      (doc) => doc.status === 'new' || doc.status === 'processing',
+    );
     if (!hasPending) return;
-    const timer = setTimeout(() => {
-      loadDocuments();
-    }, 3000);
-
+    const timer = setTimeout(() => loadDocuments(), 3000);
     return () => clearTimeout(timer);
-  }, [documentsList])
-
+  }, [documentsList]);
+  
   const visibleDocuments = documentsList.filter((doc) => {
-    if (filter === 'all') return true;
+    if (filter === 'all') return !doc.category;
     if (filter === 'needs_review') return doc.status === 'needs_review';
     return doc.category === filter;
   });
 
+  const isHome = filter === 'all';
+  const reviewCount = documentsList.filter((doc) => doc.status === 'needs_review').length;
+  const openFolder = FOLDERS.find((folder) => folder.key === filter);
+
+  const uploadedDoc = documentsList.find((doc) => doc.id === uploadedId);
+  const isClassifying = uploadedDoc?.status === 'new' || uploadedDoc?.status === 'processing';
+  const hasFailed = uploadedDoc?.status === 'failed';
+  const modalCategory = chosenCategory ?? uploadedDoc?.category ?? 'other';
+
   return (
     <>
-      <h1>Smart Drive</h1>
+      <h1 className="app-title">Smart Drive</h1>
 
-      {errors && <p>{errors}</p>}
+      {errors && <p className="alert">{errors}</p>}
 
-      <div>
-        <button onClick={() => setFilter('all')}>הכל</button>
-        <button onClick={() => setFilter('recipes')}>מתכונים</button>
-        <button onClick={() => setFilter('contracts')}>חוזים</button>
-        <button onClick={() => setFilter('receipts')}>קבלות</button>
-        <button onClick={() => setFilter('medical')}>רפואי</button>
-        <button onClick={() => setFilter('work')}>עבודה</button>
-        <button onClick={() => setFilter('family')}>משפחה</button>
-        <button onClick={() => setFilter('other')}>אחר</button>
-        <button onClick={() => setFilter('needs_review')}>לבדיקה</button>
-      </div>
+      <label className="dropzone">
+        <span className="dropzone-title">גררו לכאן קובץ או לחצו לבחירה</span>
+        <span className="dropzone-hint">PDF או קובץ טקסט</span>
+        <input className="dropzone-input" type="file" accept=".txt,.pdf,text/plain,application/pdf" onChange={handleFileChange} />
+      </label>
 
-      <input type="file" accept=".txt,.pdf,text/plain,application/pdf" onChange={handleFileChange} />
+      {isHome && reviewCount > 0 && (
+        <button className="review-banner" onClick={() => setFilter('needs_review')}>
+          <span>מסמכים שמחכים לבדיקה שלך</span>
+          <span className="review-count">{reviewCount}</span>
+        </button>
+      )}
+
+      {isHome && (
+        <div className="folders">
+          {FOLDERS.map((folder) => {
+            const count = documentsList.filter((doc) => doc.category === folder.key).length;
+            return (
+              <button
+                key={folder.key}
+                className={`folder folder-${folder.key} ${count > 0 ? 'folder-full' : ''}`}
+                onClick={() => setFilter(folder.key)}
+              >
+                <span className="folder-back" />
+                <span className="folder-front">
+                  <span className="folder-name">{folder.label}</span>
+                  <span className="folder-count">{count}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {isHome && visibleDocuments.length > 0 && <h2 className="section-title">עדיין בלי תיקייה</h2>}
+
+      {!isHome && (
+        <nav className="breadcrumb">
+          <button className="breadcrumb-home" onClick={() => setFilter('all')}>הכל</button>
+          <span aria-hidden="true">‹</span>
+          <span className="breadcrumb-current" aria-current="page">{openFolder?.label ?? 'לבדיקה'}</span>
+        </nav>
+      )}
+
+      {!isHome && visibleDocuments.length === 0 && <p className="empty">אין כאן מסמכים</p>}
 
       {documentsList.length > 0 && visibleDocuments.map(doc =>
-        <div key={doc.id}>
-          <h2 >{doc.name} - {doc.status}</h2>
-          {doc.category && (
-            <p>
-              {doc.category} ({Math.round((doc.confidence ?? 0) * 100)}%)
-            </p>
+        <div key={doc.id} className={`file file-${doc.status}`}>
+          {doc.mimeType === 'application/pdf' ? (
+            <svg className="file-icon" viewBox="0 0 150 190" aria-hidden="true">
+              <path className="file-page" d="M5 1h100l40 40v148H5z" />
+              <path className="file-fold" d="M105 1v40h40z" />
+              <path className="file-lines" d="M19 21h72M19 35h72M19 49h112M19 62h112M19 75h112M19 170h112" />
+              <rect className="file-band" y="88" width="150" height="69" />
+              <text className="file-type" x="75" y="138">PDF</text>
+            </svg>
+          ) : (
+            <svg className="file-icon" viewBox="0 0 150 190" aria-hidden="true">
+              <rect className="file-page" x="5" y="13" width="140" height="176" rx="8" />
+              <path className="note-cover" d="M5 46V21a8 8 0 0 1 8-8h124a8 8 0 0 1 8 8v25z" />
+              <path className="note-rings" d="M27 4v24M51 4v24M75 4v24M99 4v24M123 4v24" />
+              <path className="note-lines" d="M23 68h104M23 86h104M23 104h84M23 122h104M23 140h60" />
+              <text className="note-type" x="127" y="176">TXT</text>
+            </svg>
           )}
-          {doc.summary && <p>{doc.summary}</p>}          <p>{doc.content}</p>
-          <button onClick={() => handleFileDelete(doc.id)}>מחק</button>
+
+          <h2 className="file-name">{doc.name}</h2>
+
+          {doc.status !== 'classified' && (
+            <p className={`status status-${doc.status}`}>{STATUS_LABELS[doc.status] ?? doc.status}</p>
+          )}
+
           <select
-  value={doc.category ?? 'other'}
-  onChange={(event) => handleCategoryChange(doc.id, event.target.value)}
->
-  <option value="recipes">מתכונים</option>
-  <option value="contracts">חוזים</option>
-  <option value="receipts">קבלות</option>
-  <option value="medical">רפואי</option>
-  <option value="work">עבודה</option>
-  <option value="family">משפחה</option>
-  <option value="other">אחר</option>
-</select>
+            className={`file-category category-${doc.category}`}
+            aria-label="קטגוריה"
+            value={doc.category ?? ''}
+            onChange={(event) => handleCategoryChange(doc.id, event.target.value)}
+          >
+            {!doc.category && <option value="" disabled>בחירת תיקייה</option>}
+            {FOLDERS.map((folder) => (
+              <option key={folder.key} value={folder.key}>{folder.label}</option>
+            ))}
+          </select>
+
+          {doc.summary && <p className="file-summary" title={doc.summary}>{doc.summary}</p>}
+
+          {doc.status === 'needs_review' && doc.category && (
+            <button className="file-approve" onClick={() => handleApprove(doc.id, doc.category ?? 'other')}>אישור הסיווג</button>
+          )}
+
+          <button className="file-delete" aria-label="מחק" title="מחק" onClick={() => handleFileDelete(doc.id)}>
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+            </svg>
+          </button>
         </div>
+      )}
+
+      {uploadedDoc && (
+        <dialog
+          className="modal"
+          aria-labelledby="modal-title"
+          ref={(element) => { if (element && !element.open) element.showModal(); }}
+          onClose={closeModal}
+        >
+          <h2 id="modal-title" className="modal-title">
+            {isClassifying && 'המסמך הועלה, מסווג אותו…'}
+            {hasFailed && 'לא הצלחתי לסווג את המסמך'}
+            {!isClassifying && !hasFailed && 'כך סיווגתי את המסמך'}
+          </h2>
+          <p className="modal-name">{uploadedDoc.name}</p>
+
+          {isClassifying && (
+            <>
+              <div className="modal-progress" />
+              <p className="modal-hint">זה לוקח כמה שניות. אפשר לסגור, והסיווג ימשיך ברקע.</p>
+            </>
+          )}
+
+          {!isClassifying && (
+            <>
+              {uploadedDoc.status === 'needs_review' && (
+                <p className="modal-warning">הסיווג לא ודאי, כדאי לבדוק אותו לפני האישור.</p>
+              )}
+              {hasFailed && (
+                <p className="modal-warning">המסמך נשמר. אפשר לבחור לו תיקייה ולאשר.</p>
+              )}
+              {!hasFailed && <p className="modal-summary">{uploadedDoc.summary ?? 'אין סיכום למסמך הזה'}</p>}
+              <label className="modal-field">
+                <span>תיקייה</span>
+                <select
+                  className="modal-select"
+                  value={modalCategory}
+                  onChange={(event) => setChosenCategory(event.target.value)}
+                >
+                  {FOLDERS.map((folder) => (
+                    <option key={folder.key} value={folder.key}>{folder.label}</option>
+                  ))}
+                </select>
+                {!hasFailed && <span className="confidence">ביטחון {Math.round((uploadedDoc.confidence ?? 0) * 100)}%</span>}
+              </label>
+            </>
+          )}
+
+          <div className="modal-actions">
+            {!isClassifying && (
+              <button className="button-primary" onClick={() => handleApprove(uploadedDoc.id, modalCategory)}>אישור</button>
+            )}
+            <button className="button-quiet" onClick={closeModal}>{isClassifying ? 'סגירה' : 'לא עכשיו'}</button>
+          </div>
+        </dialog>
       )}
     </>
   )

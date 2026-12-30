@@ -1,184 +1,641 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
+/* ---------- Page sections ---------- */
+
+.app-title,
+.alert,
+.dropzone,
+.review-banner,
+.folders,
+.section-title,
+.breadcrumb,
+.empty {
+  grid-column: 1 / -1;
+}
+
+.app-title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
   color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 }
 
-.hero {
+.alert {
+  padding: 10px 16px;
+  border: 1px solid #eccfca;
+  border-radius: var(--radius-small);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 15px;
+}
+
+/* ---------- Upload ---------- */
+
+.dropzone {
   position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  align-items: center;
+  gap: 4px;
+  padding: 32px 24px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
-#next-steps {
+.dropzone:hover,
+.dropzone:focus-within {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dropzone:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dropzone-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dropzone-hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* The real input covers the whole area, so click and native drop both work */
+.dropzone-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---------- Category colors, shared by folders and files ---------- */
+
+.folder,
+.file-category {
+  --cat-bg: #ecebe8;
+  --cat-text: #57534c;
+}
+
+.folder-recipes,
+.category-recipes {
+  --cat-bg: #e5eee2;
+  --cat-text: #44633c;
+}
+
+.folder-contracts,
+.category-contracts {
+  --cat-bg: #e3e8ee;
+  --cat-text: #43566d;
+}
+
+.folder-receipts,
+.category-receipts {
+  --cat-bg: #dfeff1;
+  --cat-text: #2d6069;
+}
+
+.folder-medical,
+.category-medical {
+  --cat-bg: #f5e4e5;
+  --cat-text: #8a4650;
+}
+
+.folder-work,
+.category-work {
+  --cat-bg: #eae6f3;
+  --cat-text: #5d4f82;
+}
+
+.folder-family,
+.category-family {
+  --cat-bg: #f8e7dd;
+  --cat-text: #8a4e30;
+}
+
+/* ---------- Review banner ---------- */
+
+.review-banner {
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border: 1px solid var(--review-border);
+  border-inline-start: 4px solid var(--review);
+  border-radius: var(--radius-small);
+  background: var(--review-soft);
+  color: var(--review-text);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
 
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
+.review-banner:hover {
+  box-shadow: var(--shadow);
+}
+
+.review-count {
+  min-width: 28px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--review-text);
+  color: #ffffff;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---------- Folders ---------- */
+
+.folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px 16px;
+  margin-top: 8px;
+}
+
+/* Three layers: the back with its tab, a sheet of paper, and the front */
+.folder {
+  position: relative;
+  padding: 22px 0 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cat-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.folder-back {
+  position: absolute;
+  inset: 9px 0 0;
+  border-radius: 0 0 10px 10px;
+  border-top-left-radius: 10px;
+  background: color-mix(in srgb, var(--cat-bg), var(--cat-text) 28%);
+}
+
+.folder-back::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: 0;
+  width: 42%;
+  height: 10px;
+  border-radius: 8px 8px 0 0;
+  background: inherit;
+}
+
+.folder-full .folder-back::after {
+  content: '';
+  position: absolute;
+  inset: 5px 9px 16px;
+  border-radius: 5px;
+  background: #ffffff;
+  transition: transform 0.18s;
+}
+
+.folder-full:hover .folder-back::after {
+  transform: translateY(-4px);
+}
+
+.folder-front {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 66px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--cat-bg);
+  box-shadow: 0 -1px 3px rgb(36 33 29 / 10%), var(--shadow);
+}
+
+.folder-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.folder-count {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-title {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* ---------- Inside a folder ---------- */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.breadcrumb-home {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.breadcrumb-home:hover {
+  background: var(--accent-soft);
+}
+
+.breadcrumb-current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.empty {
+  padding: 48px 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- File tile ---------- */
+
+.file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  text-align: center;
+  transition: background-color 0.15s;
+}
+
+.file:hover,
+.file:focus-within {
+  background: var(--accent-soft);
+}
+
+.file-needs_review,
+.file-needs_review:hover,
+.file-needs_review:focus-within {
+  border-color: var(--review-border);
+  background: var(--review-soft);
+}
+
+.file-icon {
+  width: 112px;
+  filter: drop-shadow(0 2px 3px rgb(36 33 29 / 14%));
+}
+
+.file-page {
+  fill: #fdfdfd;
+  stroke: #b3afa6;
+}
+
+.file-fold {
+  fill: #e4e2dd;
+  stroke: #b3afa6;
+  stroke-linejoin: round;
+}
+
+.file-lines {
+  stroke: #c4c1b9;
+}
+
+.file-band {
+  fill: #d3202c;
+}
+
+.file-type {
+  direction: ltr;
+  fill: #ffffff;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-anchor: middle;
+}
+
+.note-cover {
+  fill: #3f78ad;
+}
+
+.note-rings,
+.note-lines {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.note-rings {
+  stroke: #8d8a83;
+  stroke-width: 6;
+}
+
+.note-lines {
+  stroke: #a9bccd;
+  stroke-width: 5;
+}
+
+/* The page is RTL, so the drawing sets its own text direction */
+.note-type {
+  direction: ltr;
+  fill: #2f608e;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-anchor: end;
+}
+
+.file-name {
+  max-width: 100%;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
+/* The category pill is the select itself, so it can be corrected in place */
+.file-category {
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--cat-bg);
+  color: var(--cat-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.file-category:hover {
+  border-color: var(--cat-text);
+}
+
+.file-category option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.file-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
+/* Pushed to the bottom so the buttons line up across a row */
+.file-approve {
+  margin-top: auto;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.file-approve:hover {
+  background: #174a47;
+}
+
+.file-delete {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.file-delete:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* With a mouse, delete appears on hover or keyboard focus; on touch it stays */
+@media (hover: hover) {
+  .file-delete {
+    opacity: 0;
   }
 
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
+  .file:hover .file-delete,
+  .file:focus-within .file-delete {
+    opacity: 1;
   }
 }
 
-#docs {
-  border-right: 1px solid var(--border);
+.icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+/* Status: a dot and a short label, shown only when something is pending */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.status-processing::before {
+  background: #6f94b8;
+}
+
+.status-failed {
+  color: var(--danger);
+}
+
+.status-failed::before {
+  background: var(--danger);
+}
+
+.status-needs_review {
+  color: var(--review-text);
+  font-weight: 600;
+}
+
+.status-needs_review::before {
+  background: var(--review);
+}
+
+.confidence {
+  padding: 2px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Modal after upload ---------- */
+
+.modal {
+  width: min(480px, calc(100vw - 32px));
+  padding: 28px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgb(36 33 29 / 25%);
+}
+
+.modal::backdrop {
+  background: rgb(36 33 29 / 45%);
+}
+
+.modal-title {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.modal-name {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.modal-progress {
+  height: 6px;
+  margin-top: 24px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-soft) 30%, var(--accent) 50%, var(--accent-soft) 70%);
+  background-size: 300% 100%;
+  animation: modal-progress 1.6s linear infinite;
+}
+
+@keyframes modal-progress {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 150% 0;
   }
 }
 
-#next-steps ul {
-  list-style: none;
-  padding: 0;
+.modal-hint {
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.modal-warning {
+  margin-top: 18px;
+  padding: 9px 14px;
+  border: 1px solid var(--review-border);
+  border-radius: var(--radius-small);
+  background: var(--review-soft);
+  color: var(--review-text);
+  font-size: 14px;
+}
+
+.modal-summary {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
+.modal-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+.modal-field .confidence {
+  font-weight: 400;
+}
+
+.modal-select {
+  padding: 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.modal-actions {
   display: flex;
   gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+  margin-top: 28px;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.button-primary,
+.button-quiet {
+  padding: 9px 22px;
+  border: 0;
+  border-radius: var(--radius-small);
+  cursor: pointer;
 }
 
-.ticks {
-  position: relative;
-  width: 100%;
+.button-primary {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
+.button-primary:hover {
+  background: #174a47;
+}
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+.button-quiet {
+  background: none;
+  color: var(--text-muted);
+}
+
+.button-quiet:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }

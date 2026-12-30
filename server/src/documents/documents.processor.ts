@@ -1,4 +1,4 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { ClassificationService } from './classification.service';
@@ -47,5 +47,22 @@ export class DocumentsProcessor extends WorkerHost {
     console.log(
       `Document ${documentId}: ${result.category} (${result.confidence}) - ${result.summary}`,
     );
+  }
+
+  @OnWorkerEvent('failed')
+  async onFailed(job: Job<{ documentId: number }> | undefined) {
+    // BullMQ emits 'failed' after every attempt; finishedOn is set only after the last one
+    if (!job?.finishedOn) return;
+
+    const { documentId } = job.data;
+    try {
+      // The status filter keeps a category the user already chose manually
+      await this.prisma.document.updateMany({
+        where: { id: documentId, status: { in: ['new', 'processing'] } },
+        data: { status: 'failed' },
+      });
+    } catch (error) {
+      console.error(`Could not mark document ${documentId} as failed:`, error);
+    }
   }
 }

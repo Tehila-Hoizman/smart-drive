@@ -36,7 +36,8 @@ run in containers, so the server connects to `localhost:5432` and
 - Categories are fixed: recipes, contracts, receipts, medical, work, family,
   other. The single source of truth is `CATEGORIES` in
   `server/src/documents/classification.service.ts`.
-- Status flow: new → processing → classified / needs_review.
+- Status flow: new → processing → classified / needs_review / failed.
+  `failed` is set by `DocumentsProcessor` after the last retry fails.
   Confidence below 0.7, or category `other`, goes to needs_review.
   Manual category correction always sets classified.
 - Queue jobs retry 3 times with exponential backoff. Redis is required for
@@ -75,5 +76,3 @@ line in Hebrew, from the basics, with examples from this project.
   `server/uploads/`; orphan files accumulate. Fix planned.
 - If enqueueing fails after the document is saved, the upload errors although
   the document exists (no outbox pattern yet).
-- Documents whose classification fails all retries stay in `processing`;
-  there is no `failed` status handling yet.
