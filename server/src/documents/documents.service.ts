@@ -6,6 +6,7 @@ import { join, extname } from 'path';
 import { randomUUID } from 'crypto';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { CATEGORIES, Category } from './classification.service';
 
 @Injectable()
 export class DocumentsService {
@@ -58,6 +59,16 @@ export class DocumentsService {
     delete(id: number) {
         return this.prisma.document.delete({
             where: { id },
+        });
+    }
+
+    async updateCategory(id: number, category: string) {
+        if (!CATEGORIES.includes(category as Category)) {
+            throw new BadRequestException('Invalid category');
+        }
+        return this.prisma.document.update({
+            where: { id },
+            data: { category, status: 'classified' },
         });
     }
 }
