@@ -28,10 +28,12 @@ export type AggregateDocument = {
 
 export type DocumentAvgAggregateOutputType = {
   id: number | null
+  confidence: number | null
 }
 
 export type DocumentSumAggregateOutputType = {
   id: number | null
+  confidence: number | null
 }
 
 export type DocumentMinAggregateOutputType = {
@@ -40,6 +42,12 @@ export type DocumentMinAggregateOutputType = {
   content: string | null
   status: string | null
   createdAt: Date | null
+  fileName: string | null
+  mimeType: string | null
+  filePath: string | null
+  category: string | null
+  summary: string | null
+  confidence: number | null
 }
 
 export type DocumentMaxAggregateOutputType = {
@@ -48,6 +56,12 @@ export type DocumentMaxAggregateOutputType = {
   content: string | null
   status: string | null
   createdAt: Date | null
+  fileName: string | null
+  mimeType: string | null
+  filePath: string | null
+  category: string | null
+  summary: string | null
+  confidence: number | null
 }
 
 export type DocumentCountAggregateOutputType = {
@@ -56,16 +70,24 @@ export type DocumentCountAggregateOutputType = {
   content: number
   status: number
   createdAt: number
+  fileName: number
+  mimeType: number
+  filePath: number
+  category: number
+  summary: number
+  confidence: number
   _all: number
 }
 
 
 export type DocumentAvgAggregateInputType = {
   id?: true
+  confidence?: true
 }
 
 export type DocumentSumAggregateInputType = {
   id?: true
+  confidence?: true
 }
 
 export type DocumentMinAggregateInputType = {
@@ -74,6 +96,12 @@ export type DocumentMinAggregateInputType = {
   content?: true
   status?: true
   createdAt?: true
+  fileName?: true
+  mimeType?: true
+  filePath?: true
+  category?: true
+  summary?: true
+  confidence?: true
 }
 
 export type DocumentMaxAggregateInputType = {
@@ -82,6 +110,12 @@ export type DocumentMaxAggregateInputType = {
   content?: true
   status?: true
   createdAt?: true
+  fileName?: true
+  mimeType?: true
+  filePath?: true
+  category?: true
+  summary?: true
+  confidence?: true
 }
 
 export type DocumentCountAggregateInputType = {
@@ -90,6 +124,12 @@ export type DocumentCountAggregateInputType = {
   content?: true
   status?: true
   createdAt?: true
+  fileName?: true
+  mimeType?: true
+  filePath?: true
+  category?: true
+  summary?: true
+  confidence?: true
   _all?: true
 }
 
@@ -185,6 +225,12 @@ export type DocumentGroupByOutputType = {
   content: string
   status: string
   createdAt: Date
+  fileName: string
+  mimeType: string
+  filePath: string
+  category: string | null
+  summary: string | null
+  confidence: number | null
   _count: DocumentCountAggregateOutputType | null
   _avg: DocumentAvgAggregateOutputType | null
   _sum: DocumentSumAggregateOutputType | null
@@ -216,6 +262,12 @@ export type DocumentWhereInput = {
   content?: Prisma.StringFilter<"Document"> | string
   status?: Prisma.StringFilter<"Document"> | string
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
+  fileName?: Prisma.StringFilter<"Document"> | string
+  mimeType?: Prisma.StringFilter<"Document"> | string
+  filePath?: Prisma.StringFilter<"Document"> | string
+  category?: Prisma.StringNullableFilter<"Document"> | string | null
+  summary?: Prisma.StringNullableFilter<"Document"> | string | null
+  confidence?: Prisma.FloatNullableFilter<"Document"> | number | null
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -224,6 +276,12 @@ export type DocumentOrderByWithRelationInput = {
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  mimeType?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
+  confidence?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -235,6 +293,12 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   content?: Prisma.StringFilter<"Document"> | string
   status?: Prisma.StringFilter<"Document"> | string
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
+  fileName?: Prisma.StringFilter<"Document"> | string
+  mimeType?: Prisma.StringFilter<"Document"> | string
+  filePath?: Prisma.StringFilter<"Document"> | string
+  category?: Prisma.StringNullableFilter<"Document"> | string | null
+  summary?: Prisma.StringNullableFilter<"Document"> | string | null
+  confidence?: Prisma.FloatNullableFilter<"Document"> | number | null
 }, "id">
 
 export type DocumentOrderByWithAggregationInput = {
@@ -243,6 +307,12 @@ export type DocumentOrderByWithAggregationInput = {
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  mimeType?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
+  confidence?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DocumentCountOrderByAggregateInput
   _avg?: Prisma.DocumentAvgOrderByAggregateInput
   _max?: Prisma.DocumentMaxOrderByAggregateInput
@@ -259,6 +329,12 @@ export type DocumentScalarWhereWithAggregatesInput = {
   content?: Prisma.StringWithAggregatesFilter<"Document"> | string
   status?: Prisma.StringWithAggregatesFilter<"Document"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
+  fileName?: Prisma.StringWithAggregatesFilter<"Document"> | string
+  mimeType?: Prisma.StringWithAggregatesFilter<"Document"> | string
+  filePath?: Prisma.StringWithAggregatesFilter<"Document"> | string
+  category?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  summary?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  confidence?: Prisma.FloatNullableWithAggregatesFilter<"Document"> | number | null
 }
 
 export type DocumentCreateInput = {
@@ -266,6 +342,12 @@ export type DocumentCreateInput = {
   content: string
   status?: string
   createdAt?: Date | string
+  fileName: string
+  mimeType: string
+  filePath: string
+  category?: string | null
+  summary?: string | null
+  confidence?: number | null
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -274,6 +356,12 @@ export type DocumentUncheckedCreateInput = {
   content: string
   status?: string
   createdAt?: Date | string
+  fileName: string
+  mimeType: string
+  filePath: string
+  category?: string | null
+  summary?: string | null
+  confidence?: number | null
 }
 
 export type DocumentUpdateInput = {
@@ -281,6 +369,12 @@ export type DocumentUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -289,6 +383,12 @@ export type DocumentUncheckedUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type DocumentCreateManyInput = {
@@ -297,6 +397,12 @@ export type DocumentCreateManyInput = {
   content: string
   status?: string
   createdAt?: Date | string
+  fileName: string
+  mimeType: string
+  filePath: string
+  category?: string | null
+  summary?: string | null
+  confidence?: number | null
 }
 
 export type DocumentUpdateManyMutationInput = {
@@ -304,6 +410,12 @@ export type DocumentUpdateManyMutationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type DocumentUncheckedUpdateManyInput = {
@@ -312,6 +424,12 @@ export type DocumentUncheckedUpdateManyInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type DocumentCountOrderByAggregateInput = {
@@ -320,10 +438,17 @@ export type DocumentCountOrderByAggregateInput = {
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  mimeType?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  confidence?: Prisma.SortOrder
 }
 
 export type DocumentAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  confidence?: Prisma.SortOrder
 }
 
 export type DocumentMaxOrderByAggregateInput = {
@@ -332,6 +457,12 @@ export type DocumentMaxOrderByAggregateInput = {
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  mimeType?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  confidence?: Prisma.SortOrder
 }
 
 export type DocumentMinOrderByAggregateInput = {
@@ -340,10 +471,17 @@ export type DocumentMinOrderByAggregateInput = {
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  mimeType?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  confidence?: Prisma.SortOrder
 }
 
 export type DocumentSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  confidence?: Prisma.SortOrder
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -352,6 +490,18 @@ export type StringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -370,6 +520,12 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   content?: boolean
   status?: boolean
   createdAt?: boolean
+  fileName?: boolean
+  mimeType?: boolean
+  filePath?: boolean
+  category?: boolean
+  summary?: boolean
+  confidence?: boolean
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -378,6 +534,12 @@ export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   content?: boolean
   status?: boolean
   createdAt?: boolean
+  fileName?: boolean
+  mimeType?: boolean
+  filePath?: boolean
+  category?: boolean
+  summary?: boolean
+  confidence?: boolean
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -386,6 +548,12 @@ export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   content?: boolean
   status?: boolean
   createdAt?: boolean
+  fileName?: boolean
+  mimeType?: boolean
+  filePath?: boolean
+  category?: boolean
+  summary?: boolean
+  confidence?: boolean
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectScalar = {
@@ -394,9 +562,15 @@ export type DocumentSelectScalar = {
   content?: boolean
   status?: boolean
   createdAt?: boolean
+  fileName?: boolean
+  mimeType?: boolean
+  filePath?: boolean
+  category?: boolean
+  summary?: boolean
+  confidence?: boolean
 }
 
-export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "content" | "status" | "createdAt", ExtArgs["result"]["document"]>
+export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "content" | "status" | "createdAt" | "fileName" | "mimeType" | "filePath" | "category" | "summary" | "confidence", ExtArgs["result"]["document"]>
 
 export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Document"
@@ -407,6 +581,12 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     content: string
     status: string
     createdAt: Date
+    fileName: string
+    mimeType: string
+    filePath: string
+    category: string | null
+    summary: string | null
+    confidence: number | null
   }, ExtArgs["result"]["document"]>
   composites: {}
 }
@@ -835,6 +1015,12 @@ export interface DocumentFieldRefs {
   readonly content: Prisma.FieldRef<"Document", 'String'>
   readonly status: Prisma.FieldRef<"Document", 'String'>
   readonly createdAt: Prisma.FieldRef<"Document", 'DateTime'>
+  readonly fileName: Prisma.FieldRef<"Document", 'String'>
+  readonly mimeType: Prisma.FieldRef<"Document", 'String'>
+  readonly filePath: Prisma.FieldRef<"Document", 'String'>
+  readonly category: Prisma.FieldRef<"Document", 'String'>
+  readonly summary: Prisma.FieldRef<"Document", 'String'>
+  readonly confidence: Prisma.FieldRef<"Document", 'Float'>
 }
     
 

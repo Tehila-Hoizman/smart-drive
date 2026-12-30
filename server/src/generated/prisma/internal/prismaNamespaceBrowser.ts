@@ -75,7 +75,13 @@ export const DocumentScalarFieldEnum = {
   name: 'name',
   content: 'content',
   status: 'status',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  filePath: 'filePath',
+  category: 'category',
+  summary: 'summary',
+  confidence: 'confidence'
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
@@ -95,4 +101,12 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

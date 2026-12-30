@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Post, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { DocumentsService } from './documents.service';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('documents')
 export class DocumentsController {
@@ -12,8 +13,9 @@ export class DocumentsController {
     }
 
     @Post()
-    create (@Body() body:{name: string, content: string}) {
-        return this.documentsService.create(body.name, body.content);
+    @UseInterceptors(FileInterceptor('file'))
+    create(@UploadedFile() file: Express.Multer.File) {
+        return this.documentsService.create(file)
     }
 
     @Delete(':id')

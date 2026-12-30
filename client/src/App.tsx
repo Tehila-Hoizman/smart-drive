@@ -28,12 +28,13 @@ function App() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    const formData = new FormData();
+    formData.append('file', file);
+
     try {
-      const content = await file.text();
       const res = await fetch('http://localhost:3000/documents', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: file.name, content }),
+        body: formData,
       });
       if (!res.ok) throw new Error('upload failed');
       setErrors('');
@@ -45,9 +46,9 @@ function App() {
     event.target.value = '';
   };
 
-  const handleFileDelete = async (id:number) => {
+  const handleFileDelete = async (id: number) => {
     try {
-      const res = await fetch('http://localhost:3000/documents/'+id, {
+      const res = await fetch('http://localhost:3000/documents/' + id, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -68,7 +69,7 @@ function App() {
 
       {errors && <p>{errors}</p>}
 
-      <input type="file" accept=".txt, text/plain" onChange={handleFileChange} />
+      <input type="file" accept=".txt,.pdf,text/plain,application/pdf" onChange={handleFileChange} />
 
       {documentsList.length > 0 && documentsList.map(doc =>
         <div key={doc.id}>

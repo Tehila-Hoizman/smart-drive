@@ -1,13 +1,43 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { extractText as extractPdfText } from 'unpdf';
+import { writeFile, mkdir } from 'fs/promises'
+import { join, extname } from 'path';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class DocumentsService {
     constructor(private prisma: PrismaService) { }
 
-    create(name:string, content:string) {
-        return this.prisma.document.create({data:{name,content}})
+    async extractText(file: Express.Multer.File): Promise<string> {
+        if (file.mimetype === 'application/pdf') {
+            const result = await extractPdfText(Uint8Array.from(file.buffer)); return result.text.join('\n');
+        }
+        if (file.mimetype === 'text/plain') {
+            return file.buffer.toString('utf-8');
+        }
+
+        throw new BadRequestException('Unsupported file type');
     }
+
+    async create(file: Express.Multer.File) {
+        const content = await this.extractText(file);
+        const originalName = Buffer.from(file.originalname, 'latin1').toString('utf8');
+        const uniqueName = `${Date.now()}-${randomUUID()}${extname(originalName)}`;
+        const filePath = join(process.cwd(), 'uploads', uniqueName);
+        await mkdir(join(process.cwd(), 'uploads'), { recursive: true });
+        await writeFile(filePath, file.buffer);
+        return this.prisma.document.create({
+            data: {
+                name: originalName,
+                content,
+                fileName: originalName,
+                mimeType: file.mimetype,
+                filePath: join('uploads', uniqueName),
+            },
+        });
+    }
+
 
     findAll() {
         return this.prisma.document.findMany({
@@ -15,9 +45,9 @@ export class DocumentsService {
         })
     }
 
-    delete(id:number) {
+    delete(id: number) {
         return this.prisma.document.delete({
-            where: {id},
+            where: { id },
         });
     }
 }

@@ -12,10 +12,16 @@ datasource db {
   provider = "postgresql"
 }
 
-model Document{
-  id  Int @id @default(autoincrement())
-  name  String
-  content String
-  status  String @default("new")
-  createdAt DateTime @default(now())
+model Document {
+  id         Int      @id @default(autoincrement())
+  name       String
+  content    String
+  status     String   @default("new")
+  createdAt  DateTime @default(now())
+  fileName   String
+  mimeType   String
+  filePath   String
+  category   String?
+  summary    String?
+  confidence Float?
 }
