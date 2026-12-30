@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-type DocumentItem = {
+interface DocumentItem {
   id: number;
   name: string;
   content: string;
   status: string;
+  category: string | null;
+  summary: string | null;
+  confidence: number | null;
   createdAt: string;
 }
 
@@ -61,9 +64,9 @@ function App() {
   }
   useEffect(() => {
     loadDocuments();
-    const hasPending = documentsList.some((doc)=>doc.status==='new' || doc.status==='processing');
-    if(!hasPending) return;
-    const timer = setTimeout(()=>{
+    const hasPending = documentsList.some((doc) => doc.status === 'new' || doc.status === 'processing');
+    if (!hasPending) return;
+    const timer = setTimeout(() => {
       loadDocuments();
     }, 3000);
 
@@ -81,7 +84,12 @@ function App() {
       {documentsList.length > 0 && documentsList.map(doc =>
         <div key={doc.id}>
           <h2 >{doc.name} - {doc.status}</h2>
-          <p>{doc.content}</p>
+          {doc.category && (
+            <p>
+              {doc.category} ({Math.round((doc.confidence ?? 0) * 100)}%)
+            </p>
+          )}
+          {doc.summary && <p>{doc.summary}</p>}          <p>{doc.content}</p>
           <button onClick={() => handleFileDelete(doc.id)}>מחק</button>
         </div>
       )}
