@@ -34,4 +34,5 @@ model Chunk {
   index      Int
   content    String
   createdAt  DateTime @default(now())
+  embedding Unsupported("vector(768)")?
 }

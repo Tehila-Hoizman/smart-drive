@@ -3,10 +3,12 @@ import { Job } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { ClassificationService } from './classification.service';
 import { ChunkingService } from './chunking.service';
+import { EmbeddingService } from './embedding.service';
 
 @Processor('documents')
 export class DocumentsProcessor extends WorkerHost {
-  constructor(private prisma: PrismaService, private classification: ClassificationService, private chunking: ChunkingService,
+  constructor(private prisma: PrismaService, private classification: ClassificationService, private chunking: ChunkingService, private embedding: EmbeddingService,
+
 
   ) {
     super();
@@ -52,15 +54,18 @@ export class DocumentsProcessor extends WorkerHost {
       where: { documentId },
     });
 
-    await this.prisma.chunk.createMany({
-      data: chunks.map((content, index) => ({
-        documentId,
-        index,
-        content,
-      })),
-    });
+    for (let index = 0; index < chunks.length; index++) {
+      const content = chunks[index];
+      const embedding = await this.embedding.embed(content);
+      const vector = `[${embedding.join(',')}]`;
 
-    console.log(`Document ${documentId}: ${chunks.length} chunks`);
+      await this.prisma.$executeRaw`
+    INSERT INTO "Chunk" ("documentId", "index", content, embedding)
+    VALUES (${documentId}, ${index}, ${content}, ${vector}::vector)
+  `;
+    }
+
+    console.log(`Document ${documentId}: ${chunks.length} chunks embedded`);
 
     console.log(
       `Document ${documentId}: ${result.category} (${result.confidence}) - ${result.summary}`,
