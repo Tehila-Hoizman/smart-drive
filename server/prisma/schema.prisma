@@ -24,4 +24,14 @@ model Document {
   category   String?
   summary    String?
   confidence Float?
+  chunks Chunk[]
+}
+
+model Chunk {
+  id         Int      @id @default(autoincrement())
+  documentId Int
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  index      Int
+  content    String
+  createdAt  DateTime @default(now())
 }

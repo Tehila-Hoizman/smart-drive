@@ -2,10 +2,12 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { ClassificationService } from './classification.service';
+import { ChunkingService } from './chunking.service';
 
 @Processor('documents')
 export class DocumentsProcessor extends WorkerHost {
-  constructor(private prisma: PrismaService, private classification: ClassificationService,
+  constructor(private prisma: PrismaService, private classification: ClassificationService, private chunking: ChunkingService,
+
   ) {
     super();
   }
@@ -44,9 +46,26 @@ export class DocumentsProcessor extends WorkerHost {
       },
     });
 
+    const chunks = this.chunking.chunkText(document.content);
+
+    await this.prisma.chunk.deleteMany({
+      where: { documentId },
+    });
+
+    await this.prisma.chunk.createMany({
+      data: chunks.map((content, index) => ({
+        documentId,
+        index,
+        content,
+      })),
+    });
+
+    console.log(`Document ${documentId}: ${chunks.length} chunks`);
+
     console.log(
       `Document ${documentId}: ${result.category} (${result.confidence}) - ${result.summary}`,
     );
+
   }
 
   @OnWorkerEvent('failed')
