@@ -38,3 +38,101 @@ describe('DocumentsProcessor onFailed', () => {
     log.mockRestore();
   });
 });
+
+describe('DocumentsProcessor process', () => {
+  const update = jest.fn();
+  const findUniqueOrThrow = jest.fn();
+  const classify = jest.fn();
+  const processor = new DocumentsProcessor(
+    { document: { update, findUniqueOrThrow } } as never,
+    { classify } as never,
+  );
+  const job = { data: { documentId: 7 } } as Job<{ documentId: number }>;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    findUniqueOrThrow.mockResolvedValue({ id: 7, content: 'document text' });
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('saves the result as classified when confidence is above the threshold', async () => {
+    classify.mockResolvedValue({
+      category: 'receipts',
+      summary: 'A fridge receipt',
+      confidence: 0.9,
+    });
+
+    await processor.process(job);
+
+    expect(classify).toHaveBeenCalledWith('document text');
+    expect(update).toHaveBeenLastCalledWith({
+      where: { id: 7 },
+      data: {
+        category: 'receipts',
+        summary: 'A fridge receipt',
+        confidence: 0.9,
+        status: 'classified',
+      },
+    });
+  });
+
+  it('sends the document to review when confidence is below the threshold', async () => {
+    classify.mockResolvedValue({
+      category: 'receipts',
+      summary: 'A fridge receipt',
+      confidence: 0.69,
+    });
+
+    await processor.process(job);
+
+    expect(update).toHaveBeenLastCalledWith({
+      where: { id: 7 },
+      data: expect.objectContaining({ status: 'needs_review' }),
+    });
+  });
+
+  it('treats confidence of exactly 0.7 as classified', async () => {
+    classify.mockResolvedValue({
+      category: 'receipts',
+      summary: 'A fridge receipt',
+      confidence: 0.7,
+    });
+
+    await processor.process(job);
+
+    expect(update).toHaveBeenLastCalledWith({
+      where: { id: 7 },
+      data: expect.objectContaining({ status: 'classified' }),
+    });
+  });
+
+  it('sends category other to review even when confidence is high', async () => {
+    classify.mockResolvedValue({
+      category: 'other',
+      summary: 'Unclear text',
+      confidence: 0.95,
+    });
+
+    await processor.process(job);
+
+    expect(update).toHaveBeenLastCalledWith({
+      where: { id: 7 },
+      data: expect.objectContaining({ status: 'needs_review' }),
+    });
+  });
+
+  it('rethrows a classification error and saves no result', async () => {
+    classify.mockRejectedValue(new Error('gemini down'));
+
+    await expect(processor.process(job)).rejects.toThrow('gemini down');
+
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 7 },
+      data: { status: 'processing' },
+    });
+  });
+});
