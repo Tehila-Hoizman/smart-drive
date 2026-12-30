@@ -61,7 +61,14 @@ function App() {
   }
   useEffect(() => {
     loadDocuments();
-  }, [])
+    const hasPending = documentsList.some((doc)=>doc.status==='new' || doc.status==='processing');
+    if(!hasPending) return;
+    const timer = setTimeout(()=>{
+      loadDocuments();
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [documentsList])
 
   return (
     <>
@@ -73,7 +80,7 @@ function App() {
 
       {documentsList.length > 0 && documentsList.map(doc =>
         <div key={doc.id}>
-          <h2 >{doc.name}</h2>
+          <h2 >{doc.name} - {doc.status}</h2>
           <p>{doc.content}</p>
           <button onClick={() => handleFileDelete(doc.id)}>מחק</button>
         </div>

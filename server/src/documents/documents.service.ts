@@ -4,11 +4,15 @@ import { extractText as extractPdfText } from 'unpdf';
 import { writeFile, mkdir } from 'fs/promises'
 import { join, extname } from 'path';
 import { randomUUID } from 'crypto';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
 @Injectable()
 export class DocumentsService {
-    constructor(private prisma: PrismaService) { }
-
+    constructor(
+        private prisma: PrismaService,
+        @InjectQueue('documents') private documentsQueue: Queue,
+    ) { }
     async extractText(file: Express.Multer.File): Promise<string> {
         if (file.mimetype === 'application/pdf') {
             const result = await extractPdfText(Uint8Array.from(file.buffer)); return result.text.join('\n');
@@ -27,7 +31,7 @@ export class DocumentsService {
         const filePath = join(process.cwd(), 'uploads', uniqueName);
         await mkdir(join(process.cwd(), 'uploads'), { recursive: true });
         await writeFile(filePath, file.buffer);
-        return this.prisma.document.create({
+        const document = await this.prisma.document.create({
             data: {
                 name: originalName,
                 content,
@@ -36,6 +40,12 @@ export class DocumentsService {
                 filePath: join('uploads', uniqueName),
             },
         });
+        await this.documentsQueue.add(
+            'classify-document',
+            { documentId: document.id },
+            { attempts: 3, backoff: { type: 'exponential', delay: 1000 } },
+        );
+        return document;
     }
 
 
