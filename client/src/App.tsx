@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import { ChatPanel } from './ChatPanel';
 
 interface DocumentItem {
   id: number;
@@ -119,7 +120,7 @@ function App() {
     const timer = setTimeout(() => loadDocuments(), 3000);
     return () => clearTimeout(timer);
   }, [documentsList]);
-  
+
   const visibleDocuments = documentsList.filter((doc) => {
     if (filter === 'all') return !doc.category;
     if (filter === 'needs_review') return doc.status === 'needs_review';
@@ -153,6 +154,8 @@ function App() {
           <span className="review-count">{reviewCount}</span>
         </button>
       )}
+
+      <ChatPanel />
 
       {isHome && (
         <div className="folders">
