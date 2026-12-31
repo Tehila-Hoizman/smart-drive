@@ -1,7 +1,7 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { extractText as extractPdfText } from 'unpdf';
-import { writeFile, mkdir } from 'fs/promises'
+import { writeFile, mkdir, readFile } from 'fs/promises'
 import { join, extname } from 'path';
 import { randomUUID } from 'crypto';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -54,6 +54,22 @@ export class DocumentsService {
         return this.prisma.document.findMany({
             orderBy: { createdAt: 'desc' }
         })
+    }
+
+    async getFile(id: number) {
+        if (!Number.isInteger(id)) {
+            throw new BadRequestException('Invalid document id');
+        }
+        const document = await this.prisma.document.findUnique({ where: { id } });
+        if (!document) {
+            throw new NotFoundException('Document not found');
+        }
+        try {
+            const data = await readFile(join(process.cwd(), document.filePath));
+            return { data, name: document.fileName, mimeType: document.mimeType };
+        } catch {
+            throw new NotFoundException('File not found');
+        }
     }
 
     delete(id: number) {

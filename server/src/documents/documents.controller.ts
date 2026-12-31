@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param, Post, UseInterceptors, UploadedFile, Patch, Body, Query } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Post, UseInterceptors, UploadedFile, Patch, Body, Query, StreamableFile } from '@nestjs/common';
 import { DocumentsService } from './documents.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SearchService } from './search.service';
@@ -28,6 +28,16 @@ export class DocumentsController {
     @Get('search')
     search(@Query('q') q: string) {
         return this.searchService.search(q);
+    }
+
+    @Get(':id/file')
+    async getFile(@Param('id') id: string) {
+        const file = await this.documentsService.getFile(Number(id));
+        return new StreamableFile(file.data, {
+            type: file.mimeType === 'text/plain' ? 'text/plain; charset=utf-8' : file.mimeType,
+            // inline opens the file in the browser instead of downloading it
+            disposition: `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+        });
     }
 
     @Delete(':id')

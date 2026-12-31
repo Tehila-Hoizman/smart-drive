@@ -21,6 +21,10 @@
   --shadow: 0 1px 2px rgb(36 33 29 / 5%), 0 4px 14px rgb(36 33 29 / 5%);
   --shadow-hover: 0 2px 4px rgb(36 33 29 / 6%), 0 10px 26px rgb(36 33 29 / 9%);
 
+  --page-width: 1400px;
+  --page-padding: 32px;
+  --chat-width: 360px;
+
   --radius: 14px;
   --radius-small: 8px;
 
@@ -61,23 +65,31 @@ input {
   outline-offset: 2px;
 }
 
-/* The root is the page grid: the header, upload area and tabs span every
-   column, and each file tile takes one cell. */
+/* One column of page sections. On wide screens the chat leaves the flow and
+   sits in the space reserved for it at the left. */
 #root {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 20px;
   max-width: 1200px;
   min-height: 100svh;
   margin: 0 auto;
-  padding: 32px 32px 64px;
+  /* Room at the bottom for the floating chat button */
+  padding: 32px 32px 104px;
+}
+
+@media (min-width: 1000px) {
+  #root {
+    max-width: var(--page-width);
+    padding: var(--page-padding);
+    padding-inline-end: calc(var(--page-padding) + var(--chat-width) + 28px);
+  }
 }
 
 @media (max-width: 640px) {
   #root {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 16px;
-    padding: 20px 16px 40px;
+    padding: 20px 16px 96px;
   }
 }
