@@ -2,11 +2,12 @@ import { Controller, Delete, Get, Param, Post, UseInterceptors, UploadedFile, Pa
 import { DocumentsService } from './documents.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SearchService } from './search.service';
+import { ChatService } from './chat.service';
 
 @Controller('documents')
 export class DocumentsController {
 
-    constructor(private documentsService: DocumentsService, private searchService: SearchService) { }
+    constructor(private documentsService: DocumentsService, private searchService: SearchService, private chatService: ChatService) { }
 
     @Get()
     findAll() {
@@ -17,6 +18,11 @@ export class DocumentsController {
     @UseInterceptors(FileInterceptor('file'))
     create(@UploadedFile() file: Express.Multer.File) {
         return this.documentsService.create(file)
+    }
+
+    @Post('ask')
+    ask(@Body('question') question: string) {
+        return this.chatService.ask(question);
     }
 
     @Get('search')
