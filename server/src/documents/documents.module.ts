@@ -6,12 +6,13 @@ import { DocumentsProcessor } from './documents.processor';
 import { ClassificationService } from './classification.service';
 import { ChunkingService } from './chunking.service';
 import { EmbeddingService } from './embedding.service';
+import { SearchService } from './search.service';
 
 @Module({
   imports: [BullModule.registerQueue({
     name: 'documents',
   }),],
   controllers: [DocumentsController],
-  providers: [DocumentsService, DocumentsProcessor, ClassificationService, ChunkingService, EmbeddingService  ],
+  providers: [DocumentsService, DocumentsProcessor, ClassificationService, ChunkingService, EmbeddingService, SearchService  ],
 })
 export class DocumentsModule { }
