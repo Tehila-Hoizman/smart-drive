@@ -31,15 +31,19 @@ export class ChatService {
         }
 
         const context = relevant
-            .map((r, i) => `[מקור ${i + 1}: ${r.documentName}]\n${r.content}`)
-            .join('\n\n---\n\n');
+            .map((r) => `[${r.documentName}]\n${r.content}`)
+            .join('\n\n');
 
         const response = await this.ai.models.generateContent({
             model: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
             contents: `שאלה: ${question}\n\nמסמכים:\n${context}`,
             config: {
                 systemInstruction:
-                    'You answer questions using only the attached documents. If the answer is not in the documents, say you could not find it. Cite the document name for every fact you use. Answer in the same language as the question, briefly and clearly. ' +
+                    'You answer questions using only the attached documents. ' +
+                    'If the answer is not in the documents, say you could not find it. ' +
+                    'If several documents answer the question, give the answer from each one separately with its document name. Do not merge conflicting values into one answer. ' +
+                    'Cite the document name for every fact, not a source number. ' +
+                    'Answer in the same language as the question, briefly and clearly. ' +
                     'In quotes, return the exact lines or sentences from the documents that the answer is based on, copied character by character, without translating or fixing them. Only the few that directly support the answer. If the answer was not found, return an empty list.',
                 responseMimeType: 'application/json',
                 responseSchema: {
